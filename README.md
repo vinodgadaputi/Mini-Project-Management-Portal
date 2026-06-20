@@ -146,6 +146,9 @@ cp .env.example .env
 npm run dev
 ```
 
+> [!NOTE]
+> **Zero-Configuration MongoDB Fallback**: If you do not have a local MongoDB instance running on your machine, the backend will automatically fall back to an in-process, in-memory MongoDB instance (`mongodb-memory-server`). This allows you to run and test the application immediately with zero setup!
+
 The backend API will be available at: **http://localhost:5000**
 
 ### 3. Frontend Setup (New Terminal)
