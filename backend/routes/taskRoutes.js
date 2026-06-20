@@ -7,6 +7,7 @@ const { Router } = require('express');
 const { protect } = require('../middleware/authMiddleware');
 const {
   getTasks,
+  getTaskById,
   createTask,
   updateTask,
   deleteTask,
@@ -27,6 +28,13 @@ router.use(protect);
  * @access  Private
  */
 router.get('/', getTasks);
+
+/**
+ * @route   GET /api/tasks/:id
+ * @desc    Get a single task by ID (owner only).
+ * @access  Private
+ */
+router.get('/:id', getTaskById);
 
 /**
  * @route   POST /api/tasks

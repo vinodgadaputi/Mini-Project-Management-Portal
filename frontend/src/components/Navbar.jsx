@@ -1,4 +1,6 @@
-// c:\Users\mjhan\OneDrive\Documents\html anti\mini project\frontend\src\components\Navbar.jsx
+// File: frontend/src/components/Navbar.jsx
+// Scroll-aware glass navbar with active route indicator and animated mobile menu.
+
 import React, { useState, useRef, useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -50,11 +52,11 @@ const CloseIcon = () => (
   </svg>
 );
 
-// ─── Nav link style helper ────────────────────────────────────────────────────
+// ─── Nav link class helper ────────────────────────────────────────────────────
 const navLinkClass = ({ isActive }) =>
-  `flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+  `relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
     isActive
-      ? 'bg-primary-100 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300'
+      ? 'bg-primary-50 dark:bg-primary-900/40 text-primary-700 dark:text-primary-300'
       : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700/60 hover:text-slate-900 dark:hover:text-white'
   }`;
 
@@ -62,45 +64,60 @@ const navLinkClass = ({ isActive }) =>
 export default function Navbar() {
   const { user, logout } = useAuth();
   const { isDark, toggleTheme } = useTheme();
+  const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const mobileRef = useRef(null);
+
+  // Scroll awareness
+  useEffect(() => {
+    const handler = () => setScrolled(window.scrollY > 10);
+    window.addEventListener('scroll', handler, { passive: true });
+    return () => window.removeEventListener('scroll', handler);
+  }, []);
 
   // Close mobile menu on outside click
   useEffect(() => {
-    function handler(e) {
+    const handler = (e) => {
       if (mobileRef.current && !mobileRef.current.contains(e.target)) {
         setMenuOpen(false);
       }
-    }
+    };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  // Derive initials from user name
   const initials = user?.name
     ? user.name.split(' ').map((w) => w[0]).join('').toUpperCase().slice(0, 2)
     : 'U';
 
+  const handleLogout = () => {
+    logout();
+    navigate('/login');
+    setMenuOpen(false);
+  };
+
   return (
     <header className="sticky top-0 z-40 w-full">
-      {/* Glass bar */}
-      <nav className="
-        bg-white/80 dark:bg-slate-900/80
-        backdrop-blur-xl backdrop-saturate-150
-        border-b border-slate-200/70 dark:border-slate-700/50
-        shadow-sm
-        transition-all duration-300
-      ">
+      <nav
+        className={`
+          transition-all duration-300
+          ${scrolled
+            ? 'bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl backdrop-saturate-200 shadow-md'
+            : 'bg-white/70 dark:bg-slate-900/70 backdrop-blur-lg backdrop-saturate-150 shadow-sm'}
+          border-b border-slate-200/60 dark:border-slate-700/50
+        `}
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
 
             {/* ── Logo ── */}
-            <Link to="/" className="flex items-center gap-2 group" aria-label="TaskFlow Pro Home">
+            <Link to="/" className="flex items-center gap-2.5 group" aria-label="TaskFlow Pro Home">
               <div className="
                 flex items-center justify-center w-9 h-9 rounded-xl
                 bg-gradient-to-br from-primary-500 to-violet-600
                 text-white shadow-glow-sm group-hover:shadow-glow
-                transition-all duration-300 group-hover:scale-105
+                transition-all duration-300 group-hover:scale-110 group-hover:rotate-3
               ">
                 <BoltIcon />
               </div>
@@ -115,12 +132,12 @@ export default function Navbar() {
                 <DashboardIcon /> Dashboard
               </NavLink>
               <NavLink to="/add" className={navLinkClass}>
-                <PlusIcon /> Add Task
+                <PlusIcon /> New Task
               </NavLink>
             </div>
 
             {/* ── Right Controls ── */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5">
               {/* Dark mode toggle */}
               <button
                 onClick={toggleTheme}
@@ -129,7 +146,7 @@ export default function Navbar() {
                   p-2 rounded-xl text-slate-500 dark:text-slate-400
                   hover:bg-slate-100 dark:hover:bg-slate-700/60
                   hover:text-primary-600 dark:hover:text-primary-400
-                  transition-all duration-200
+                  transition-all duration-200 hover:rotate-12
                 "
               >
                 {isDark ? <SunIcon /> : <MoonIcon />}
@@ -142,18 +159,24 @@ export default function Navbar() {
                     w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-white
                     bg-gradient-to-br from-primary-500 to-violet-600
                     shadow-glow-sm ring-2 ring-white dark:ring-slate-900
+                    hover:ring-primary-300 transition-all duration-200
                   ">
                     {initials}
                   </div>
-                  <span className="text-sm font-medium text-slate-700 dark:text-slate-200 max-w-[120px] truncate">
-                    {user.name}
-                  </span>
+                  <div className="flex flex-col">
+                    <span className="text-sm font-semibold text-slate-700 dark:text-slate-200 max-w-[120px] truncate leading-tight">
+                      {user.name}
+                    </span>
+                    <span className="text-xs text-slate-400 dark:text-slate-500 max-w-[120px] truncate leading-tight">
+                      {user.email}
+                    </span>
+                  </div>
                 </div>
               )}
 
               {/* Logout (desktop) */}
               <button
-                onClick={logout}
+                onClick={handleLogout}
                 className="
                   hidden md:flex items-center gap-1.5
                   px-3 py-1.5 rounded-xl text-sm font-medium
@@ -184,12 +207,12 @@ export default function Navbar() {
         {menuOpen && (
           <div
             ref={mobileRef}
-            className="md:hidden border-t border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 animate-slide-down"
+            className="md:hidden border-t border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl animate-slide-down"
           >
             <div className="px-4 py-3 space-y-1">
               {user && (
                 <div className="flex items-center gap-3 py-3 mb-2 border-b border-slate-100 dark:border-slate-800">
-                  <div className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold text-white bg-gradient-to-br from-primary-500 to-violet-600">
+                  <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-bold text-white bg-gradient-to-br from-primary-500 to-violet-600 ring-2 ring-primary-200 dark:ring-primary-900">
                     {initials}
                   </div>
                   <div>
@@ -198,17 +221,18 @@ export default function Navbar() {
                   </div>
                 </div>
               )}
+
               <NavLink to="/" end className={navLinkClass} onClick={() => setMenuOpen(false)}>
                 <DashboardIcon /> Dashboard
               </NavLink>
               <NavLink to="/add" className={navLinkClass} onClick={() => setMenuOpen(false)}>
-                <PlusIcon /> Add Task
+                <PlusIcon /> New Task
               </NavLink>
               <button
-                onClick={() => { logout(); setMenuOpen(false); }}
-                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all"
+                onClick={handleLogout}
+                className="w-full flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20 transition-all mt-2"
               >
-                <LogoutIcon /> Logout
+                <LogoutIcon /> Sign Out
               </button>
             </div>
           </div>

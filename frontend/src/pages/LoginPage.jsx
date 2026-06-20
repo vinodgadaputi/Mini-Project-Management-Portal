@@ -1,143 +1,148 @@
 // File: frontend/src/pages/LoginPage.jsx
-// Split-layout login page with form validation, show/hide password, and dark mode.
+// Premium login page with animated floating orbs, glass form, and smooth transitions.
 
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 
-/**
- * LoginPage — authenticates an existing user.
- * Left column: gradient branding panel.
- * Right column: login form with inline validation and API error display.
- */
+// ─── Floating Orb ─────────────────────────────────────────────────────────────
+function Orb({ className }) {
+  return (
+    <div
+      className={`absolute rounded-full blur-3xl opacity-30 pointer-events-none ${className}`}
+    />
+  );
+}
+
+// ─── Component ────────────────────────────────────────────────────────────────
 const LoginPage = () => {
   const { login } = useAuth();
+  const { toast } = useToast();
   const navigate = useNavigate();
 
-  // Form field state
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-
-  // UI state
-  const [errors, setErrors] = useState({});   // Inline field-level errors
-  const [apiError, setApiError] = useState(''); // Server-returned error
+  const [rememberMe, setRememberMe] = useState(false);
+  const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
+  const [shaking, setShaking] = useState(false);
 
-  // ── Validation ────────────────────────────────────────────────────────────
+  // ── Validation ─────────────────────────────────────────────────────────────
   const validate = () => {
-    const newErrors = {};
-    if (!email.trim()) {
-      newErrors.email = 'Email is required.';
-    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      newErrors.email = 'Please enter a valid email address.';
-    }
-    if (!password) {
-      newErrors.password = 'Password is required.';
-    }
-    return newErrors;
+    const e = {};
+    if (!email.trim()) e.email = 'Email is required.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) e.email = 'Enter a valid email address.';
+    if (!password) e.password = 'Password is required.';
+    return e;
   };
 
-  // ── Submit ────────────────────────────────────────────────────────────────
+  // ── Submit ─────────────────────────────────────────────────────────────────
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setApiError('');
-
-    // Client-side validation first
     const validationErrors = validate();
     if (Object.keys(validationErrors).length > 0) {
       setErrors(validationErrors);
+      setShaking(true);
+      setTimeout(() => setShaking(false), 500);
       return;
     }
     setErrors({});
-
     setLoading(true);
     try {
       await login(email, password);
+      toast.success('Welcome back! Redirecting…');
       navigate('/', { replace: true });
     } catch (err) {
-      const msg =
-        err?.response?.data?.message ||
-        'Login failed. Please check your credentials.';
-      setApiError(msg);
+      const msg = err?.response?.data?.message || 'Login failed. Check your credentials.';
+      toast.error(msg);
+      setShaking(true);
+      setTimeout(() => setShaking(false), 500);
     } finally {
       setLoading(false);
     }
   };
 
-  // ── Shared input class ────────────────────────────────────────────────────
   const inputCls = (field) =>
-    `w-full rounded-xl border px-4 py-3 text-sm shadow-sm outline-none transition-all duration-150
-     bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100
-     placeholder:text-slate-400 dark:placeholder:text-slate-500
-     focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500
-     ${errors[field]
-       ? 'border-red-400 dark:border-red-500 bg-red-50 dark:bg-red-900/10'
-       : 'border-slate-300 dark:border-slate-600 hover:border-slate-400 dark:hover:border-slate-500'}`;
+    `input-base ${errors[field] ? 'input-error' : ''}`;
 
   return (
     <div className="flex min-h-screen">
-      {/* ── Left — Branding panel (hidden on mobile) ── */}
-      <div className="hidden lg:flex lg:w-1/2 flex-col items-center justify-center bg-gradient-to-br from-indigo-600 via-violet-600 to-purple-700 p-12 text-white relative overflow-hidden">
-        {/* Decorative blobs */}
-        <div className="absolute -top-24 -left-24 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
-        <div className="absolute -bottom-24 -right-24 h-64 w-64 rounded-full bg-white/10 blur-3xl" />
 
-        <div className="relative z-10 text-center">
-          <div className="mb-6 flex items-center justify-center gap-3">
-            <span className="text-5xl">⚡</span>
-            <h1 className="text-4xl font-extrabold tracking-tight">TaskFlow Pro</h1>
+      {/* ── Left — Animated Branding Panel ── */}
+      <div className="hidden lg:flex lg:w-1/2 flex-col items-center justify-center relative overflow-hidden
+        bg-gradient-to-br from-indigo-700 via-violet-700 to-purple-800">
+
+        {/* Floating orbs */}
+        <Orb className="w-80 h-80 bg-indigo-400 top-[-10%] left-[-10%] animate-float" />
+        <Orb className="w-60 h-60 bg-violet-400 bottom-[-5%] right-[-5%] animate-float-delayed" />
+        <Orb className="w-48 h-48 bg-cyan-400 top-[40%] right-[10%] animate-float-slow" />
+        <Orb className="w-32 h-32 bg-pink-400 bottom-[30%] left-[5%] animate-float-delayed" />
+
+        {/* Grid overlay */}
+        <div className="absolute inset-0 opacity-10"
+          style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.1) 1px,transparent 1px)', backgroundSize: '40px 40px' }}
+        />
+
+        <div className="relative z-10 text-center px-12 animate-fade-in-up">
+          <div className="mb-8 flex items-center justify-center gap-3">
+            <div className="w-16 h-16 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center text-4xl shadow-lg border border-white/30">
+              ⚡
+            </div>
           </div>
-          <p className="mb-8 max-w-xs text-lg text-indigo-100">
+          <h1 className="text-5xl font-extrabold text-white tracking-tight mb-3">TaskFlow Pro</h1>
+          <p className="text-indigo-200 text-lg mb-10 max-w-xs">
             Manage your tasks with clarity, speed, and style.
           </p>
 
           {/* Feature bullets */}
-          {['JWT-secured accounts', 'Smart filtering & search', 'Dark mode built-in'].map((f) => (
-            <div key={f} className="mb-3 flex items-center gap-3 text-indigo-100">
-              <svg className="h-5 w-5 flex-shrink-0 text-indigo-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-              </svg>
-              <span className="text-sm">{f}</span>
+          {[
+            'JWT-secured authentication',
+            'Smart filtering & search',
+            'Dark mode built-in',
+            'Real-time stats dashboard',
+          ].map((f) => (
+            <div key={f} className="flex items-center gap-3 text-indigo-100 mb-4">
+              <div className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center flex-shrink-0">
+                <svg className="w-3 h-3 text-white" fill="none" stroke="currentColor" strokeWidth={3} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <span className="text-sm font-medium">{f}</span>
             </div>
           ))}
+
+          {/* Floating badge */}
+          <div className="mt-8 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 text-white text-sm font-medium">
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+            All systems operational
+          </div>
         </div>
       </div>
 
       {/* ── Right — Form panel ── */}
-      <div className="flex flex-1 flex-col items-center justify-center bg-slate-50 dark:bg-slate-900 px-6 py-12">
-        <div className="w-full max-w-md">
+      <div className="flex flex-1 flex-col items-center justify-center bg-slate-50 dark:bg-slate-950 px-6 py-12 mesh-bg">
+        <div className={`w-full max-w-md animate-fade-in-up ${shaking ? 'animate-shake' : ''}`}>
+
           {/* Mobile logo */}
           <div className="mb-8 flex items-center gap-2 lg:hidden">
             <span className="text-3xl">⚡</span>
-            <span className="text-2xl font-extrabold text-indigo-600 dark:text-indigo-400">TaskFlow Pro</span>
+            <span className="text-2xl font-extrabold gradient-text">TaskFlow Pro</span>
           </div>
 
-          <h2 className="mb-1 text-3xl font-extrabold text-slate-800 dark:text-white">Welcome back</h2>
-          <p className="mb-8 text-sm text-slate-500 dark:text-slate-400">
-            Sign in to your account to continue.
-          </p>
+          {/* Header */}
+          <div className="mb-8">
+            <h2 className="text-3xl font-extrabold text-slate-800 dark:text-white">Welcome back</h2>
+            <p className="mt-1.5 text-slate-500 dark:text-slate-400">Sign in to your account to continue.</p>
+          </div>
 
-          {/* API error banner */}
-          {apiError && (
-            <div
-              role="alert"
-              className="mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700
-                dark:border-red-800 dark:bg-red-900/20 dark:text-red-400"
-            >
-              <svg className="mt-0.5 h-4 w-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                  d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-              </svg>
-              {apiError}
-            </div>
-          )}
-
-          {/* Login form */}
+          {/* Form */}
           <form onSubmit={handleSubmit} noValidate className="space-y-5">
+
             {/* Email */}
             <div>
-              <label htmlFor="login-email" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label htmlFor="login-email" className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">
                 Email address
               </label>
               <input
@@ -149,14 +154,15 @@ const LoginPage = () => {
                 onChange={(e) => { setEmail(e.target.value); setErrors((p) => ({ ...p, email: '' })); }}
                 className={inputCls('email')}
               />
-              {errors.email && (
-                <p className="mt-1 text-xs text-red-500 dark:text-red-400">{errors.email}</p>
-              )}
+              {errors.email && <p className="mt-1.5 text-xs text-red-500 dark:text-red-400 flex items-center gap-1">
+                <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" /></svg>
+                {errors.email}
+              </p>}
             </div>
 
             {/* Password */}
             <div>
-              <label htmlFor="login-password" className="mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label htmlFor="login-password" className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">
                 Password
               </label>
               <div className="relative">
@@ -173,26 +179,32 @@ const LoginPage = () => {
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
                 >
-                  {showPassword ? (
-                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                        d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
-                    </svg>
-                  ) : (
-                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                        d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                    </svg>
-                  )}
+                  {showPassword
+                    ? <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" /></svg>
+                    : <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                  }
                 </button>
               </div>
-              {errors.password && (
-                <p className="mt-1 text-xs text-red-500 dark:text-red-400">{errors.password}</p>
-              )}
+              {errors.password && <p className="mt-1.5 text-xs text-red-500 dark:text-red-400 flex items-center gap-1">
+                <svg className="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" /></svg>
+                {errors.password}
+              </p>}
+            </div>
+
+            {/* Remember me */}
+            <div className="flex items-center gap-2">
+              <input
+                id="remember-me"
+                type="checkbox"
+                checked={rememberMe}
+                onChange={(e) => setRememberMe(e.target.checked)}
+                className="w-4 h-4 rounded border-slate-300 text-primary-600 focus:ring-primary-500 dark:border-slate-600 dark:bg-slate-800"
+              />
+              <label htmlFor="remember-me" className="text-sm text-slate-600 dark:text-slate-400">
+                Keep me signed in
+              </label>
             </div>
 
             {/* Submit */}
@@ -200,34 +212,31 @@ const LoginPage = () => {
               type="submit"
               disabled={loading}
               id="login-submit-btn"
-              className="w-full rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-200
-                dark:shadow-indigo-900/40 transition-all duration-200 hover:bg-indigo-700 hover:-translate-y-0.5
-                disabled:opacity-70 disabled:cursor-not-allowed disabled:transform-none focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+              className="btn-primary w-full py-3 text-base shadow-glow"
             >
-              {loading ? (
-                <span className="flex items-center justify-center gap-2">
-                  <svg className="h-4 w-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z" />
-                  </svg>
-                  Signing in…
-                </span>
-              ) : (
-                'Sign In'
-              )}
+              {loading
+                ? <><span className="w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin" /> Signing in…</>
+                : 'Sign In'}
             </button>
           </form>
 
+          {/* Divider */}
+          <div className="relative my-6">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-slate-200 dark:border-slate-700" />
+            </div>
+            <div className="relative flex justify-center">
+              <span className="bg-slate-50 dark:bg-slate-950 px-3 text-xs text-slate-400">Don't have an account?</span>
+            </div>
+          </div>
+
           {/* Register link */}
-          <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
-            Don't have an account?{' '}
-            <Link
-              to="/register"
-              className="font-semibold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 transition-colors"
-            >
-              Create one free
-            </Link>
-          </p>
+          <Link
+            to="/register"
+            className="btn-secondary w-full justify-center text-base"
+          >
+            Create a free account
+          </Link>
         </div>
       </div>
     </div>

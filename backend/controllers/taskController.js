@@ -40,15 +40,26 @@ const createTaskValidators = [
 ];
 
 /**
- * express-validator rules for updating a task's status.
+ * express-validator rules for updating a task (status, title, description).
+ * All fields are optional so both status-only and full-edit work.
  * @type {import('express-validator').ValidationChain[]}
  */
 const updateTaskValidators = [
   body('status')
-    .notEmpty()
-    .withMessage('Status is required.')
+    .optional()
     .isIn(VALID_STATUSES)
     .withMessage(`Status must be one of: ${VALID_STATUSES.join(', ')}.`),
+
+  body('title')
+    .optional()
+    .trim()
+    .isLength({ min: 3, max: 100 })
+    .withMessage('Title must be between 3 and 100 characters.'),
+
+  body('description')
+    .optional()
+    .isLength({ min: 20 })
+    .withMessage('Description must be at least 20 characters.'),
 ];
 
 // ---------------------------------------------------------------------------
@@ -159,6 +170,30 @@ async function getTasks(req, res, next) {
 }
 
 /**
+ * @desc    Get a single task by ID for the authenticated user.
+ * @route   GET /api/tasks/:id
+ * @access  Private
+ */
+async function getTaskById(req, res, next) {
+  try {
+    const { id } = req.params;
+    const task = await Task.findById(id).lean();
+
+    if (!task) {
+      return res.status(404).json({ success: false, message: 'Task not found.' });
+    }
+
+    if (task.userId.toString() !== req.user.id) {
+      return res.status(403).json({ success: false, message: 'Not authorised to view this task.' });
+    }
+
+    return res.status(200).json({ success: true, task });
+  } catch (err) {
+    next(err);
+  }
+}
+
+/**
  * @desc    Create a new task for the authenticated user.
  * @route   POST /api/tasks
  * @access  Private
@@ -225,7 +260,7 @@ async function updateTask(req, res, next) {
     }
 
     const { id } = req.params;
-    const { status } = req.body;
+    const { status, title, description } = req.body;
 
     // 2. Fetch the task.
     const task = await Task.findById(id);
@@ -245,8 +280,10 @@ async function updateTask(req, res, next) {
       });
     }
 
-    // 4. Apply the status update and save (triggers schema validators).
-    task.status = status;
+    // 4. Apply whichever fields were provided and save.
+    if (status      !== undefined) task.status      = status;
+    if (title       !== undefined) task.title       = title.trim();
+    if (description !== undefined) task.description = description.trim();
     await task.save();
 
     return res.status(200).json({
@@ -306,6 +343,7 @@ async function deleteTask(req, res, next) {
 
 module.exports = {
   getTasks,
+  getTaskById,
   createTask,
   updateTask,
   deleteTask,

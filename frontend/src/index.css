@@ -1,14 +1,33 @@
-/* c:\Users\mjhan\OneDrive\Documents\html anti\mini project\frontend\src\index.css */
+/* ===================================================================
+   File: frontend/src/index.css
+   Advanced design system — Tailwind base + premium component classes
+   =================================================================== */
 
-/* ─── Tailwind Directives ─────────────────────────────────────────── */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ─── Base / Font ─────────────────────────────────────────────────── */
+/* ─── CSS Custom Properties ──────────────────────────────────────── */
 @layer base {
   :root {
     --transition-speed: 300ms;
+    --primary: #6366f1;
+    --primary-dark: #4f46e5;
+    --surface: #ffffff;
+    --surface-muted: #f8fafc;
+    --border: #e2e8f0;
+    --text-primary: #0f172a;
+    --text-muted: #64748b;
+    --radius: 0.75rem;
+    --ring: rgba(99, 102, 241, 0.35);
+  }
+
+  .dark {
+    --surface: #1e293b;
+    --surface-muted: #0f172a;
+    --border: #334155;
+    --text-primary: #f1f5f9;
+    --text-muted: #94a3b8;
   }
 
   * {
@@ -19,7 +38,6 @@
 
   html {
     scroll-behavior: smooth;
-    /* Dark-mode color transitions */
     transition: background-color var(--transition-speed) ease,
                 color var(--transition-speed) ease;
   }
@@ -29,71 +47,64 @@
     font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    @apply bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100;
+    @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100;
     transition: background-color var(--transition-speed) ease,
                 color var(--transition-speed) ease;
   }
 
-  /* ─── Headings ─────────────────────────────────────────────────── */
   h1, h2, h3, h4, h5, h6 {
     font-weight: 600;
     line-height: 1.25;
     letter-spacing: -0.015em;
   }
 
-  /* ─── Links ────────────────────────────────────────────────────── */
   a {
     text-decoration: none;
     transition: color 200ms ease;
   }
 
-  /* ─── Focus outline ─────────────────────────────────────────────── */
   :focus-visible {
     outline: 2px solid #6366f1;
     outline-offset: 2px;
     border-radius: 4px;
   }
+
+  ::selection {
+    background-color: rgba(99, 102, 241, 0.2);
+    color: #312e81;
+  }
+  .dark ::selection {
+    background-color: rgba(99, 102, 241, 0.35);
+    color: #e0e7ff;
+  }
 }
 
-/* ─── Custom Scrollbar (Webkit) ───────────────────────────────────── */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-::-webkit-scrollbar-thumb {
-  background: #c7d2fe;
-  border-radius: 999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #818cf8;
-}
-.dark ::-webkit-scrollbar-thumb {
-  background: #3730a3;
-}
-.dark ::-webkit-scrollbar-thumb:hover {
-  background: #4f46e5;
-}
+/* ─── Custom Scrollbar ────────────────────────────────────────────── */
+::-webkit-scrollbar          { width: 6px; height: 6px; }
+::-webkit-scrollbar-track    { background: transparent; }
+::-webkit-scrollbar-thumb    { background: #c7d2fe; border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: #818cf8; }
+.dark ::-webkit-scrollbar-thumb      { background: #3730a3; }
+.dark ::-webkit-scrollbar-thumb:hover{ background: #4f46e5; }
 
-/* ─── Component Layer Utilities ───────────────────────────────────── */
+/* ─── Component Layer ────────────────────────────────────────────── */
 @layer components {
-  /* Glass card */
+
+  /* ── Glass card ── */
   .glass {
-    @apply bg-white/70 dark:bg-slate-800/60
+    @apply bg-white/80 dark:bg-slate-800/70
            backdrop-blur-xl backdrop-saturate-150
-           border border-white/40 dark:border-slate-700/50
+           border border-white/50 dark:border-slate-700/60
            shadow-card dark:shadow-card-dark;
   }
 
-  /* Gradient text */
+  /* ── Gradient text ── */
   .gradient-text {
     @apply bg-clip-text text-transparent;
     background-image: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #06b6d4 100%);
   }
 
-  /* Input base */
+  /* ── Input base ── */
   .input-base {
     @apply w-full rounded-xl border border-slate-200 dark:border-slate-700
            bg-white dark:bg-slate-800/80
@@ -102,20 +113,24 @@
            focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:border-primary-400
            transition duration-200;
   }
+  .input-error {
+    @apply border-red-400 dark:border-red-500 bg-red-50 dark:bg-red-900/10
+           focus:ring-red-400/40 focus:border-red-400;
+  }
 
-  /* Button primary */
+  /* ── Button primary ── */
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2
            rounded-xl px-5 py-2.5 text-sm font-semibold text-white
            bg-gradient-to-r from-primary-600 to-primary-500
            hover:from-primary-700 hover:to-primary-600
-           active:scale-95
+           active:scale-[0.97]
            shadow-glow-sm hover:shadow-glow
            transition-all duration-200
            disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100;
   }
 
-  /* Button secondary */
+  /* ── Button secondary ── */
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2
            rounded-xl px-5 py-2.5 text-sm font-semibold
@@ -123,11 +138,31 @@
            bg-white dark:bg-slate-800
            border border-slate-200 dark:border-slate-700
            hover:bg-slate-50 dark:hover:bg-slate-700
-           active:scale-95
+           active:scale-[0.97]
            transition-all duration-200;
   }
 
-  /* Status badge */
+  /* ── Button ghost ── */
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2
+           rounded-xl px-4 py-2 text-sm font-medium
+           text-slate-600 dark:text-slate-400
+           hover:bg-slate-100 dark:hover:bg-slate-800
+           active:scale-[0.97] transition-all duration-200;
+  }
+
+  /* ── Button danger ── */
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-2
+           rounded-xl px-4 py-2 text-sm font-semibold text-white
+           bg-gradient-to-r from-red-500 to-rose-500
+           hover:from-red-600 hover:to-rose-600
+           active:scale-[0.97] shadow-sm
+           transition-all duration-200
+           disabled:opacity-60 disabled:cursor-not-allowed;
+  }
+
+  /* ── Status badges ── */
   .badge {
     @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold;
   }
@@ -141,36 +176,93 @@
     @apply badge bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300;
   }
 
-  /* Card */
+  /* ── Card ── */
   .card {
     @apply rounded-2xl bg-white dark:bg-slate-800 shadow-card dark:shadow-card-dark
            border border-slate-100 dark:border-slate-700/60
            transition-all duration-300;
   }
   .card:hover {
-    @apply shadow-lg dark:shadow-slate-900/60 -translate-y-0.5;
-  }
-}
-
-/* ─── Utility Layer Extras ─────────────────────────────────────────── */
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
+    @apply shadow-card-hover dark:shadow-slate-900/60 -translate-y-1;
   }
 
-  /* Shine / shimmer overlay */
-  .shimmer-bg {
+  /* ── Skeleton shimmer ── */
+  .skeleton {
+    @apply relative overflow-hidden rounded-xl
+           bg-slate-200 dark:bg-slate-700;
+  }
+  .skeleton::after {
+    content: '';
+    position: absolute;
+    inset: 0;
     background: linear-gradient(
       90deg,
       transparent 0%,
-      rgba(255,255,255,0.12) 50%,
+      rgba(255,255,255,0.4) 50%,
       transparent 100%
     );
     background-size: 200% 100%;
-    animation: shimmer 1.8s linear infinite;
+    animation: shimmer 1.6s linear infinite;
+  }
+  .dark .skeleton::after {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255,255,255,0.07) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.6s linear infinite;
   }
 
-  /* Animated gradient border */
+  /* ── Toast notification ── */
+  .toast {
+    @apply flex items-start gap-3 rounded-2xl px-4 py-3.5
+           shadow-toast border min-w-[300px] max-w-sm
+           backdrop-blur-xl;
+  }
+  .toast-success {
+    @apply toast bg-emerald-50/95 dark:bg-emerald-900/80
+           border-emerald-200 dark:border-emerald-700/60
+           text-emerald-800 dark:text-emerald-100;
+  }
+  .toast-error {
+    @apply toast bg-red-50/95 dark:bg-red-900/80
+           border-red-200 dark:border-red-700/60
+           text-red-800 dark:text-red-100;
+  }
+  .toast-warning {
+    @apply toast bg-amber-50/95 dark:bg-amber-900/80
+           border-amber-200 dark:border-amber-700/60
+           text-amber-800 dark:text-amber-100;
+  }
+  .toast-info {
+    @apply toast bg-blue-50/95 dark:bg-blue-900/80
+           border-blue-200 dark:border-blue-700/60
+           text-blue-800 dark:text-blue-100;
+  }
+
+  /* ── FAB (Floating Action Button) ── */
+  .fab {
+    @apply fixed bottom-8 right-8 z-50
+           w-14 h-14 rounded-2xl
+           bg-gradient-to-br from-primary-500 to-violet-600
+           text-white shadow-fab
+           flex items-center justify-center
+           hover:shadow-fab-hover hover:-translate-y-1 hover:scale-105
+           active:scale-95
+           transition-all duration-300;
+  }
+
+  /* ── Progress ring container ── */
+  .progress-ring {
+    transform: rotate(-90deg);
+  }
+  .progress-ring-circle {
+    transition: stroke-dashoffset 1s ease-out;
+  }
+
+  /* ── Gradient border on hover ── */
   .gradient-border {
     position: relative;
   }
@@ -192,4 +284,59 @@
   .gradient-border:hover::before {
     opacity: 1;
   }
+
+  /* ── Animated background mesh ── */
+  .mesh-bg {
+    background-image:
+      radial-gradient(at 40% 20%, hsla(228,100%,74%,0.15) 0px, transparent 50%),
+      radial-gradient(at 80% 0%, hsla(271,100%,76%,0.15) 0px, transparent 50%),
+      radial-gradient(at 0% 50%, hsla(197,100%,70%,0.1) 0px, transparent 50%),
+      radial-gradient(at 80% 50%, hsla(340,100%,76%,0.1) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, hsla(269,100%,77%,0.12) 0px, transparent 50%),
+      radial-gradient(at 80% 100%, hsla(228,100%,74%,0.15) 0px, transparent 50%);
+  }
+
+  /* ── View toggle pill ── */
+  .view-toggle {
+    @apply flex items-center rounded-xl bg-slate-100 dark:bg-slate-800 p-1 gap-0.5;
+  }
+  .view-btn {
+    @apply flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium
+           text-slate-500 dark:text-slate-400 transition-all duration-200;
+  }
+  .view-btn.active {
+    @apply bg-white dark:bg-slate-700 text-primary-600 dark:text-primary-400
+           shadow-sm text-slate-900 dark:text-white;
+  }
+}
+
+/* ─── Utilities ───────────────────────────────────────────────────── */
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+
+  /* Shimmer animated background */
+  .shimmer-bg {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255,255,255,0.12) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.8s linear infinite;
+  }
+
+  /* Status left border accents */
+  .border-l-pending    { @apply border-l-4 border-amber-400; }
+  .border-l-inprogress { @apply border-l-4 border-blue-400; }
+  .border-l-completed  { @apply border-l-4 border-emerald-400; }
+
+  /* Ring glow */
+  .ring-glow {
+    box-shadow: 0 0 0 4px var(--ring);
+  }
+
+  /* No scrollbar */
+  .no-scrollbar::-webkit-scrollbar { display: none; }
+  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 }

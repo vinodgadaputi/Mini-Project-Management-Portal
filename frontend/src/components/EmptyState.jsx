@@ -1,75 +1,66 @@
 // File: frontend/src/components/EmptyState.jsx
-// Shown when the task list is empty — includes an SVG illustration and CTAs.
+// Premium empty state with animated floating illustration and CTA buttons.
 
 import React from 'react';
 import { Link } from 'react-router-dom';
 
 /**
- * EmptyState component displayed when no tasks match the current filters.
- *
+ * EmptyState — shown when no tasks match current filters or board is empty.
  * @param {{ hasFilters: boolean, onClearFilters: () => void }} props
  */
 const EmptyState = ({ hasFilters = false, onClearFilters }) => {
   return (
-    <div className="flex flex-col items-center justify-center py-20 text-center">
-      {/* Inline SVG — clipboard with checklist */}
-      <svg
-        className="mb-6 h-40 w-40 text-indigo-300 dark:text-indigo-700"
-        viewBox="0 0 200 200"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        aria-hidden="true"
-      >
-        {/* Clipboard body */}
-        <rect x="40" y="30" width="120" height="150" rx="12" fill="currentColor" fillOpacity="0.15" />
-        <rect x="40" y="30" width="120" height="150" rx="12" stroke="currentColor" strokeWidth="4" />
-        {/* Clipboard clip */}
-        <rect x="75" y="18" width="50" height="28" rx="8" fill="currentColor" fillOpacity="0.25" stroke="currentColor" strokeWidth="3" />
-        {/* Check lines */}
-        <line x1="65" y1="80" x2="135" y2="80" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-        <line x1="65" y1="105" x2="135" y2="105" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-        <line x1="65" y1="130" x2="110" y2="130" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-        {/* Check mark on first line */}
-        <polyline points="65,72 72,79 85,66" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" fill="none" />
-      </svg>
+    <div className="flex flex-col items-center justify-center py-20 text-center animate-fade-in">
 
-      {/* Primary message */}
-      <h3 className="mb-2 text-2xl font-bold text-slate-700 dark:text-slate-200">
-        {hasFilters ? 'No tasks match your filters' : 'No tasks yet'}
+      {/* Animated floating illustration */}
+      <div className="relative mb-8 animate-float">
+        {/* Outer glow ring */}
+        <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary-300/30 to-violet-300/30 blur-2xl scale-150" />
+        {/* Icon container */}
+        <div className="relative w-36 h-36 rounded-3xl bg-gradient-to-br from-primary-50 to-violet-50 dark:from-primary-950/60 dark:to-violet-950/60 border border-primary-100 dark:border-primary-800/40 flex items-center justify-center shadow-glow-sm">
+          {hasFilters ? (
+            /* Funnel / search icon for filtered empty state */
+            <svg className="w-16 h-16 text-primary-300 dark:text-primary-600" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+          ) : (
+            /* Clipboard checklist for empty board */
+            <svg className="w-16 h-16 text-primary-300 dark:text-primary-600" fill="none" stroke="currentColor" strokeWidth={1.5} viewBox="0 0 24 24" aria-hidden="true">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+            </svg>
+          )}
+        </div>
+
+        {/* Floating decorative dots */}
+        <div className="absolute -top-2 -right-2 w-5 h-5 rounded-full bg-primary-400 dark:bg-primary-600 opacity-60 animate-pulse-soft" />
+        <div className="absolute -bottom-1 -left-3 w-3 h-3 rounded-full bg-violet-400 dark:bg-violet-600 opacity-40 animate-pulse-soft" style={{ animationDelay: '0.5s' }} />
+      </div>
+
+      {/* Heading */}
+      <h3 className="mb-3 text-2xl font-extrabold text-slate-800 dark:text-slate-100">
+        {hasFilters ? 'No tasks match your filters' : 'Your workspace is empty'}
       </h3>
 
-      {/* Secondary message */}
-      <p className="mb-8 max-w-sm text-slate-500 dark:text-slate-400">
+      {/* Subtext */}
+      <p className="mb-8 max-w-sm text-slate-500 dark:text-slate-400 text-balance leading-relaxed">
         {hasFilters
-          ? 'Try adjusting your search or status filter to find what you are looking for.'
-          : 'You have a clean slate! Create your first task to get started.'}
+          ? 'Try adjusting your search or status filter to find what you\'re looking for.'
+          : 'Ready to get productive? Create your first task and start tracking your work.'}
       </p>
 
-      {/* CTAs */}
-      <div className="flex flex-col gap-3 sm:flex-row">
-        {/* Always show Add Task button */}
-        <Link
-          to="/add"
-          className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg
-            transition-all duration-200 hover:bg-indigo-700 hover:shadow-indigo-200 dark:hover:shadow-indigo-900 hover:-translate-y-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-        >
-          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+      {/* CTA buttons */}
+      <div className="flex flex-col sm:flex-row items-center gap-3">
+        <Link to="/add" className="btn-primary shadow-glow">
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
           </svg>
-          {hasFilters ? 'Add New Task' : 'Add Your First Task'}
+          {hasFilters ? 'Add New Task' : 'Create First Task'}
         </Link>
 
-        {/* Show Clear Filters button only when filters are active */}
         {hasFilters && onClearFilters && (
-          <button
-            onClick={onClearFilters}
-            className="inline-flex items-center gap-2 rounded-xl border-2 border-slate-300 bg-white px-6 py-3 text-sm font-semibold
-              text-slate-700 transition-all duration-200 hover:border-indigo-400 hover:text-indigo-600
-              dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-indigo-500 dark:hover:text-indigo-400
-              focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2"
-          >
-            <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          <button onClick={onClearFilters} className="btn-secondary">
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
             Clear Filters
           </button>
