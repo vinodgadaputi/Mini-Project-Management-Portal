@@ -1,0 +1,195 @@
+/* c:\Users\mjhan\OneDrive\Documents\html anti\mini project\frontend\src\index.css */
+
+/* ─── Tailwind Directives ─────────────────────────────────────────── */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ─── Base / Font ─────────────────────────────────────────────────── */
+@layer base {
+  :root {
+    --transition-speed: 300ms;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Dark-mode color transitions */
+    transition: background-color var(--transition-speed) ease,
+                color var(--transition-speed) ease;
+  }
+
+  body {
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    @apply bg-slate-50 text-slate-900 dark:bg-slate-900 dark:text-slate-100;
+    transition: background-color var(--transition-speed) ease,
+                color var(--transition-speed) ease;
+  }
+
+  /* ─── Headings ─────────────────────────────────────────────────── */
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  /* ─── Links ────────────────────────────────────────────────────── */
+  a {
+    text-decoration: none;
+    transition: color 200ms ease;
+  }
+
+  /* ─── Focus outline ─────────────────────────────────────────────── */
+  :focus-visible {
+    outline: 2px solid #6366f1;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* ─── Custom Scrollbar (Webkit) ───────────────────────────────────── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #c7d2fe;
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #818cf8;
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: #3730a3;
+}
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: #4f46e5;
+}
+
+/* ─── Component Layer Utilities ───────────────────────────────────── */
+@layer components {
+  /* Glass card */
+  .glass {
+    @apply bg-white/70 dark:bg-slate-800/60
+           backdrop-blur-xl backdrop-saturate-150
+           border border-white/40 dark:border-slate-700/50
+           shadow-card dark:shadow-card-dark;
+  }
+
+  /* Gradient text */
+  .gradient-text {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #06b6d4 100%);
+  }
+
+  /* Input base */
+  .input-base {
+    @apply w-full rounded-xl border border-slate-200 dark:border-slate-700
+           bg-white dark:bg-slate-800/80
+           px-4 py-3 text-sm text-slate-900 dark:text-slate-100
+           placeholder-slate-400 dark:placeholder-slate-500
+           focus:outline-none focus:ring-2 focus:ring-primary-500/50 focus:border-primary-400
+           transition duration-200;
+  }
+
+  /* Button primary */
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2
+           rounded-xl px-5 py-2.5 text-sm font-semibold text-white
+           bg-gradient-to-r from-primary-600 to-primary-500
+           hover:from-primary-700 hover:to-primary-600
+           active:scale-95
+           shadow-glow-sm hover:shadow-glow
+           transition-all duration-200
+           disabled:opacity-60 disabled:cursor-not-allowed disabled:active:scale-100;
+  }
+
+  /* Button secondary */
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2
+           rounded-xl px-5 py-2.5 text-sm font-semibold
+           text-slate-700 dark:text-slate-200
+           bg-white dark:bg-slate-800
+           border border-slate-200 dark:border-slate-700
+           hover:bg-slate-50 dark:hover:bg-slate-700
+           active:scale-95
+           transition-all duration-200;
+  }
+
+  /* Status badge */
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold;
+  }
+  .badge-pending {
+    @apply badge bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300;
+  }
+  .badge-inprogress {
+    @apply badge bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300;
+  }
+  .badge-completed {
+    @apply badge bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300;
+  }
+
+  /* Card */
+  .card {
+    @apply rounded-2xl bg-white dark:bg-slate-800 shadow-card dark:shadow-card-dark
+           border border-slate-100 dark:border-slate-700/60
+           transition-all duration-300;
+  }
+  .card:hover {
+    @apply shadow-lg dark:shadow-slate-900/60 -translate-y-0.5;
+  }
+}
+
+/* ─── Utility Layer Extras ─────────────────────────────────────────── */
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Shine / shimmer overlay */
+  .shimmer-bg {
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255,255,255,0.12) 50%,
+      transparent 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.8s linear infinite;
+  }
+
+  /* Animated gradient border */
+  .gradient-border {
+    position: relative;
+  }
+  .gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, #6366f1, #06b6d4, #8b5cf6);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 300ms ease;
+  }
+  .gradient-border:hover::before {
+    opacity: 1;
+  }
+}
